@@ -60,12 +60,18 @@ class LLMConfig:
 
 
 @dataclass
+class PipelineConfig:
+    policy_engine: bool = True       # apply return / warranty / cancellation rules to hybrid questions
+
+
+@dataclass
 class Config:
     paths: PathConfig = field(default_factory=PathConfig)
     router: RouterConfig = field(default_factory=RouterConfig)
     vector: VectorConfig = field(default_factory=VectorConfig)
     sql: SQLConfig = field(default_factory=SQLConfig)
     llm: LLMConfig = field(default_factory=LLMConfig)
+    pipeline: PipelineConfig = field(default_factory=PipelineConfig)
 
 
 def get_config(data_dir: str = "data", output_dir: str = "outputs") -> Config:

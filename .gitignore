@@ -25,3 +25,8 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Generated datasets in subfolders (benchmark, dashboard)
+data/*/
+!data/docs/
+results/_tmp/

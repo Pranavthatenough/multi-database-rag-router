@@ -104,7 +104,7 @@ class RAGPipeline:
             llm = self.llm if self.cfg.llm.provider == "openai" else None
             sql_result = self.sql_store.resolve_and_query(query, llm=llm)
             sql_context = sql_result.as_context_text()
-            if decision.route == "hybrid":
+            if decision.route == "hybrid" and self.cfg.pipeline.policy_engine:
                 order = self.sql_store.resolve_target_order(query)
                 if order is not None:
                     verdict = self.policy.check(order, query)

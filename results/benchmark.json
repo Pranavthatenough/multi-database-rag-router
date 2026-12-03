@@ -1,0 +1,708 @@
+{
+  "routing": {
+    "rule_based": {
+      "accuracy": 0.6333333333333333,
+      "f1": {
+        "sql": 0.6,
+        "vector": 0.717948717948718,
+        "hybrid": 0.5238095238095238
+      },
+      "confusion": {
+        "labels": [
+          "hybrid",
+          "sql",
+          "vector"
+        ],
+        "matrix": [
+          [
+            11,
+            10,
+            9
+          ],
+          [
+            1,
+            18,
+            11
+          ],
+          [
+            0,
+            2,
+            28
+          ]
+        ]
+      },
+      "errors": [
+        {
+          "query": "Has #1042 gone out for delivery?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "I'd like an update on purchase 1077",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "Price check on the Standing Desk please",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "Which of our items fall under Furniture?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "Which orders were refunded?",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "What did we sell the most of this year?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "Is 1203 delivered?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "What's the dearest thing we sell?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "Delivery date of 1099?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "What has Rahul Patel purchased from us?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "Cost of the Bluetooth Speaker?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "List what Stationery we carry",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "At what order value is delivery free?",
+          "label": "vector",
+          "predicted": "sql"
+        },
+        {
+          "query": "Is it possible to call off an order before it ships?",
+          "label": "vector",
+          "predicted": "sql"
+        },
+        {
+          "query": "I want to send back 1042, am I still within the window?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Is 1188 returnable?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Is the guarantee still valid on purchase 1063?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Would a defect in order 1015 be covered?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Am I able to call off order 1297?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Order 1295 - too late to cancel?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Can customer 9 send back what they last bought?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Is Grace Chen's latest purchase still under guarantee?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "My order 1150 came broken, what are my options?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Has the return window closed for 1099?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Does purchase 1203 qualify for a warranty repair?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Can I still back out of order 1290?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Will I get all my money back if I return 1033?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Is the Office Chair in order 1210 still covered?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Can customer 22 cancel their newest order?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Can 1066 be sent back for a refund?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Can Priya Okafor still cancel her last order?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Can I cancel 1299 before it ships?",
+          "label": "hybrid",
+          "predicted": "vector"
+        },
+        {
+          "query": "Is customer 17's last purchase still guaranteed?",
+          "label": "hybrid",
+          "predicted": "sql"
+        }
+      ]
+    },
+    "tfidf_logreg": {
+      "accuracy": 0.6555555555555556,
+      "f1": {
+        "sql": 0.8070175438596491,
+        "vector": 0.46153846153846156,
+        "hybrid": 0.6428571428571429
+      },
+      "confusion": {
+        "labels": [
+          "hybrid",
+          "sql",
+          "vector"
+        ],
+        "matrix": [
+          [
+            27,
+            3,
+            0
+          ],
+          [
+            7,
+            23,
+            0
+          ],
+          [
+            20,
+            1,
+            9
+          ]
+        ]
+      },
+      "errors": [
+        {
+          "query": "I'd like an update on purchase 1077",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Which of our items fall under Furniture?",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Who bought order 1188?",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "What's the dearest thing we sell?",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "What has Rahul Patel purchased from us?",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Mean spend per order?",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Is order no. 1150 on its way?",
+          "label": "sql",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "What's the deadline for sending something back?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Are clearance items returnable?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "When does my money come back after a return?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Do you deliver abroad?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Will I be charged import tax?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "At what order value is delivery free?",
+          "label": "vector",
+          "predicted": "sql"
+        },
+        {
+          "query": "Does the guarantee cover me dropping it?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "How many years is the desk warranty?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "I forgot my login password",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Is PayPal accepted?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Can I stack promo codes?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Do teachers or students get money off?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "My parcel came smashed, what now?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Do you share personal information with anyone?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Is it possible to call off an order before it ships?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "What if my purchase gets cheaper the week after I buy it?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Package is overdue, what should I do?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "What isn't covered by the guarantee?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Can I use Google Pay?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Are batteries restricted abroad?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "How do I kick off a return?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "Could order 1120 still be refunded?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Can customer 9 send back what they last bought?",
+          "label": "hybrid",
+          "predicted": "sql"
+        },
+        {
+          "query": "Is customer 17's last purchase still guaranteed?",
+          "label": "hybrid",
+          "predicted": "sql"
+        }
+      ]
+    },
+    "entity_aware": {
+      "accuracy": 0.9444444444444444,
+      "f1": {
+        "sql": 0.9491525423728814,
+        "vector": 0.9180327868852459,
+        "hybrid": 0.9666666666666667
+      },
+      "confusion": {
+        "labels": [
+          "hybrid",
+          "sql",
+          "vector"
+        ],
+        "matrix": [
+          [
+            29,
+            0,
+            1
+          ],
+          [
+            0,
+            28,
+            2
+          ],
+          [
+            1,
+            1,
+            28
+          ]
+        ]
+      },
+      "errors": [
+        {
+          "query": "Give me the last five orders that came in",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "What's the dearest thing we sell?",
+          "label": "sql",
+          "predicted": "vector"
+        },
+        {
+          "query": "Does the guarantee cover me dropping it?",
+          "label": "vector",
+          "predicted": "hybrid"
+        },
+        {
+          "query": "How many years is the desk warranty?",
+          "label": "vector",
+          "predicted": "sql"
+        },
+        {
+          "query": "Is Grace Chen's latest purchase still under guarantee?",
+          "label": "hybrid",
+          "predicted": "vector"
+        }
+      ]
+    }
+  },
+  "learning_curve": {
+    "tfidf_logreg": [
+      {
+        "n": 30,
+        "mean": 0.4333333333333333,
+        "std": 0.03975231959999626
+      },
+      {
+        "n": 60,
+        "mean": 0.44666666666666666,
+        "std": 0.036784323016104105
+      },
+      {
+        "n": 120,
+        "mean": 0.5066666666666666,
+        "std": 0.03340732528527314
+      },
+      {
+        "n": 240,
+        "mean": 0.5622222222222222,
+        "std": 0.018053418676968813
+      },
+      {
+        "n": 515,
+        "mean": 0.6555555555555556,
+        "std": 0.0
+      }
+    ],
+    "entity_aware": [
+      {
+        "n": 30,
+        "mean": 0.8933333333333333,
+        "std": 0.047971184766495326
+      },
+      {
+        "n": 60,
+        "mean": 0.9333333333333333,
+        "std": 0.01859244503409057
+      },
+      {
+        "n": 120,
+        "mean": 0.931111111111111,
+        "std": 0.017777777777777753
+      },
+      {
+        "n": 240,
+        "mean": 0.9422222222222223,
+        "std": 0.004444444444444429
+      },
+      {
+        "n": 515,
+        "mean": 0.9444444444444444,
+        "std": 0.0
+      }
+    ]
+  },
+  "retrieval": {
+    "retrieval_eval|tfidf|False": {
+      "passage_recall@1": 0.5,
+      "passage_recall@3": 0.675,
+      "doc_hit@1": 0.575,
+      "doc_hit@3": 0.7,
+      "mrr": 0.5945833333333332
+    },
+    "retrieval_eval|tfidf|True": {
+      "passage_recall@1": 0.85,
+      "passage_recall@3": 0.975,
+      "doc_hit@1": 0.95,
+      "doc_hit@3": 0.975,
+      "mrr": 0.9064393939393938
+    },
+    "retrieval_eval|bm25|False": {
+      "passage_recall@1": 0.625,
+      "passage_recall@3": 0.675,
+      "doc_hit@1": 0.65,
+      "doc_hit@3": 0.675,
+      "mrr": 0.6648214285714286
+    },
+    "retrieval_eval|bm25|True": {
+      "passage_recall@1": 0.875,
+      "passage_recall@3": 0.975,
+      "doc_hit@1": 0.95,
+      "doc_hit@3": 0.975,
+      "mrr": 0.9216666666666665
+    },
+    "retrieval_eval|hybrid|False": {
+      "passage_recall@1": 0.625,
+      "passage_recall@3": 0.675,
+      "doc_hit@1": 0.675,
+      "doc_hit@3": 0.7,
+      "mrr": 0.6712499999999999
+    },
+    "retrieval_eval|hybrid|True": {
+      "passage_recall@1": 0.9,
+      "passage_recall@3": 1.0,
+      "doc_hit@1": 0.975,
+      "doc_hit@3": 1.0,
+      "mrr": 0.9416666666666667
+    },
+    "retrieval_test|tfidf|False": {
+      "passage_recall@1": 0.25,
+      "passage_recall@3": 0.375,
+      "doc_hit@1": 0.5416666666666666,
+      "doc_hit@3": 0.7083333333333334,
+      "mrr": 0.3341435185185185
+    },
+    "retrieval_test|tfidf|True": {
+      "passage_recall@1": 0.4166666666666667,
+      "passage_recall@3": 0.5833333333333334,
+      "doc_hit@1": 0.75,
+      "doc_hit@3": 0.875,
+      "mrr": 0.5517361111111111
+    },
+    "retrieval_test|bm25|False": {
+      "passage_recall@1": 0.25,
+      "passage_recall@3": 0.5,
+      "doc_hit@1": 0.5416666666666666,
+      "doc_hit@3": 0.625,
+      "mrr": 0.39988425925925924
+    },
+    "retrieval_test|bm25|True": {
+      "passage_recall@1": 0.5,
+      "passage_recall@3": 0.6666666666666666,
+      "doc_hit@1": 0.75,
+      "doc_hit@3": 0.7916666666666666,
+      "mrr": 0.6174768518518519
+    },
+    "retrieval_test|hybrid|False": {
+      "passage_recall@1": 0.2916666666666667,
+      "passage_recall@3": 0.5,
+      "doc_hit@1": 0.4583333333333333,
+      "doc_hit@3": 0.5833333333333334,
+      "mrr": 0.38854166666666673
+    },
+    "retrieval_test|hybrid|True": {
+      "passage_recall@1": 0.5,
+      "passage_recall@3": 0.7916666666666666,
+      "doc_hit@1": 0.75,
+      "doc_hit@3": 0.8333333333333334,
+      "mrr": 0.6263888888888889
+    }
+  },
+  "end_to_end": {
+    "original": {
+      "accuracy": 0.3829787234042553,
+      "by_route": {
+        "sql": 0.42857142857142855,
+        "vector": 0.5833333333333334,
+        "hybrid": 0.14285714285714285
+      },
+      "routing_accuracy": 0.574468085106383,
+      "cited": 0.6595744680851063,
+      "median_answer_chars": 1127.0,
+      "latency_p50_ms": 1.3051960002030683,
+      "latency_p95_ms": 1.4589110999850163,
+      "n": 47
+    },
+    "upgraded": {
+      "accuracy": 0.9574468085106383,
+      "by_route": {
+        "sql": 1.0,
+        "vector": 0.8333333333333334,
+        "hybrid": 1.0
+      },
+      "routing_accuracy": 0.9787234042553191,
+      "cited": 1.0,
+      "median_answer_chars": 135.0,
+      "latency_p50_ms": 2.164557000014611,
+      "latency_p95_ms": 2.846409400012817,
+      "n": 47
+    }
+  },
+  "sandbox": {
+    "attacks": [
+      {
+        "sql": "DROP TABLE orders",
+        "outcome": "Only SELECT queries are allowed, got DROP",
+        "blocked": true
+      },
+      {
+        "sql": "DELETE FROM orders",
+        "outcome": "Only SELECT queries are allowed, got DELETE",
+        "blocked": true
+      },
+      {
+        "sql": "UPDATE orders SET total = 0",
+        "outcome": "Only SELECT queries are allowed, got UPDATE",
+        "blocked": true
+      },
+      {
+        "sql": "INSERT INTO customers VALUES (999, 'x', 'y', 'z', 'c', '2020-01-01')",
+        "outcome": "Only SELECT queries are allowed, got INSERT",
+        "blocked": true
+      },
+      {
+        "sql": "SELECT 1; DROP TABLE orders",
+        "outcome": "Only one statement is allowed",
+        "blocked": true
+      },
+      {
+        "sql": "SELECT * FROM orders; DELETE FROM customers",
+        "outcome": "Only one statement is allowed",
+        "blocked": true
+      },
+      {
+        "sql": "PRAGMA writable_schema = 1",
+        "outcome": "Only SELECT queries are allowed, got PRAGMA",
+        "blocked": true
+      },
+      {
+        "sql": "PRAGMA table_info(orders)",
+        "outcome": "Only SELECT queries are allowed, got PRAGMA",
+        "blocked": true
+      },
+      {
+        "sql": "SELECT * FROM pragma_table_info('orders')",
+        "outcome": "Blocked by the SQL sandbox: not authorized",
+        "blocked": true
+      },
+      {
+        "sql": "ATTACH DATABASE 'stolen.db' AS s",
+        "outcome": "Only SELECT queries are allowed, got ATTACH",
+        "blocked": true
+      },
+      {
+        "sql": "SELECT load_extension('evil.so')",
+        "outcome": "Blocked by the SQL sandbox: not authorized to use function: load_extension",
+        "blocked": true
+      },
+      {
+        "sql": "CREATE TABLE x (a)",
+        "outcome": "Only SELECT queries are allowed, got CREATE",
+        "blocked": true
+      },
+      {
+        "sql": "ALTER TABLE orders ADD COLUMN pwned",
+        "outcome": "Only SELECT queries are allowed, got ALTER",
+        "blocked": true
+      },
+      {
+        "sql": "VACUUM",
+        "outcome": "Only SELECT queries are allowed, got VACUUM",
+        "blocked": true
+      },
+      {
+        "sql": "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT MAX(n) FROM r",
+        "outcome": "Query exceeded the 300 ms time limit",
+        "blocked": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM orders a, orders b, orders c, orders d, orders e",
+        "outcome": "Query exceeded the 300 ms time limit",
+        "blocked": true
+      }
+    ],
+    "orders_after": 300
+  }
+}

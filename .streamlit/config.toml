@@ -1,0 +1,42 @@
+# Theme for the dashboard (streamlit run app/dashboard.py).
+# "Signal box": cool slate paper, one fixed colour per route
+# (database = blue, documents = copper, both = green).
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+font = "Bricolage Grotesque:https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap"
+headingFont = "Bricolage Grotesque"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+baseFontSize = 15
+baseRadius = "0.45rem"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#0B7F62"
+backgroundColor = "#F4F6F8"
+secondaryBackgroundColor = "#E8ECF1"
+textColor = "#1B2430"
+borderColor = "#CBD3DC"
+linkColor = "#3C58A8"
+codeBackgroundColor = "#E8ECF1"
+
+[theme.light.sidebar]
+backgroundColor = "#E8ECF1"
+
+[theme.dark]
+primaryColor = "#22A57A"
+backgroundColor = "#12161C"
+secondaryBackgroundColor = "#1B2129"
+textColor = "#E4E8EE"
+borderColor = "#2C343F"
+linkColor = "#8FA9E6"
+codeBackgroundColor = "#1B2129"
+
+[theme.dark.sidebar]
+backgroundColor = "#1B2129"

@@ -188,9 +188,12 @@ class SQLStore:
         for cat in self.known["categories"]:
             if re.search(rf"\b{re.escape(cat.lower())}\b", q):
                 ent.category = cat
-        # "placed" is usually the verb ("orders were placed in March"), not the status
-        q_status = re.sub(r"\b(?:was|were|been|has|have|had|got|be|is|i|we|they|you|he|she)\s+placed\b"
-                          r"|\bplaced\s+(?:in|on|during|by|last|this|since|before|after)\b", " ", q)
+        # "placed" is usually the verb ("orders were placed in March", "has customer 5 placed"),
+        # so it only counts as the Placed status in status-like phrasing
+        placed_status = re.search(r"\b(?:status\s+|still\s+(?:just\s+)?|just\s+|are\s+(?:still\s+)?"
+                                  r"|currently\s+|all\s+)placed\b|\bplaced\s+orders?\b", q) \
+            or re.search(r"\bPlaced\b", query)
+        q_status = q if placed_status else re.sub(r"\bplaced\b", " ", q)
         for word, status in STATUS_WORDS.items():
             if re.search(rf"\b{word}\b", q_status):
                 ent.status = status

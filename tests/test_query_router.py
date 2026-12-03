@@ -95,3 +95,74 @@ def test_evaluate_returns_fraction(tmp_path):
 
     accuracy = router.evaluate(examples)
     assert 0.0 <= accuracy <= 1.0
+
+
+# ---- entity-aware router (uses the full generated dataset) ----
+
+import pytest  # noqa: E402
+
+from src.query_router import EntityFeaturizer  # noqa: E402
+from src.sql_store import SQLStore  # noqa: E402
+
+
+@pytest.fixture
+def trained(cfg):
+    def make(classifier):
+        cfg.router.classifier = classifier
+        router = QueryRouter(cfg, SQLStore(cfg) if classifier == "entity_aware" else None)
+        accuracy = router.train()
+        return router, accuracy
+    return make
+
+
+def test_delexicalise_replaces_specific_values(cfg):
+    featurizer = EntityFeaturizer(SQLStore(cfg))
+    text = featurizer.delexicalise("Can Rahul Patel return order 1042 or the Standing Desk?")
+    assert "1042" not in text and "Rahul" not in text and "Standing Desk" not in text
+    assert "ORDER_ID" in text and "PERSON" in text and "PRODUCT" in text
+
+
+def test_train_reports_accuracy_on_unseen_queries(trained, cfg):
+    router, accuracy = trained("entity_aware")
+    assert accuracy == router.evaluate(router.load_test_queries())
+
+
+def test_entity_aware_beats_original_on_unseen_queries(trained):
+    _, original = trained("tfidf_logreg")
+    _, upgraded = trained("entity_aware")
+    assert upgraded > 0.85
+    assert upgraded > original + 0.15
+
+
+@pytest.mark.parametrize("query, route", [
+    ("What is your return policy?", "vector"),
+    ("Do you deliver abroad?", "vector"),
+    ("How many orders has customer 5 placed?", "sql"),
+    ("Is 1203 delivered?", "sql"),
+    ("Can I still return order 1023?", "hybrid"),
+    ("Can Rahul Patel cancel his last order?", "hybrid"),
+])
+def test_entity_aware_routes(trained, query, route):
+    router, _ = trained("entity_aware")
+    assert router.classify(query).route == route
+
+
+def test_decision_carries_probabilities(trained):
+    router, _ = trained("entity_aware")
+    decision = router.classify("Where is order 1042?")
+    assert set(decision.probabilities) == {"hybrid", "sql", "vector"}
+    assert abs(sum(decision.probabilities.values()) - 1) < 1e-6
+
+
+def test_low_confidence_is_flagged(trained):
+    router, _ = trained("entity_aware")
+    router.cfg.router.confidence_threshold = 0.999
+    decision = router.classify("Where is order 1042?")
+    assert decision.route == "hybrid" and decision.fell_back
+
+
+def test_changing_classifier_without_retraining_raises(trained):
+    router, _ = trained("entity_aware")
+    router.cfg.router.classifier = "tfidf_logreg"
+    with pytest.raises(RuntimeError):
+        router.classify("Where is order 1042?")

@@ -210,6 +210,24 @@ class VectorStore:
             self.doc_texts.append(text)
             self.passages.extend(split_passages(doc_id, text))
 
+    DOMAIN_WORDS = ("order purchase item product return refund exchange cancel ship delivery deliver "
+                    "track package parcel warranty guarantee defect damage broken missing account "
+                    "password login email address pay payment card bank discount code promo coupon "
+                    "price sale gift privacy data customs international express store support policy "
+                    "fee charge money cost receipt label")
+
+    @property
+    def domain_vocab(self) -> set:
+        if not hasattr(self, "_domain_vocab"):
+            from src.query_expansion import THESAURUS
+            text = " ".join([self.DOMAIN_WORDS] + [p.title for p in self.passages] + [t for _, t in THESAURUS])
+            self._domain_vocab = set(tokenize(text))
+        return self._domain_vocab
+
+    def on_topic(self, query: str) -> bool:
+        """Does the (expanded) question use any store / policy vocabulary?"""
+        return bool(set(tokenize(self.prepare(query))) & self.domain_vocab)
+
     def prepare(self, query: str) -> str:
         """The query text actually scored (after optional thesaurus expansion)."""
         return expand(query) if self.expand_queries else query
@@ -233,6 +251,11 @@ class VectorStore:
             scores = reciprocal_rank_fusion([raw["bm25"], other], k=self.cfg.vector.rrf_k)
             # Relevance floor: some word overlap, or a strong character / semantic match
             keep = (raw["bm25"] > 0) | (other >= max(self.cfg.vector.min_similarity, 0.3))
+            # Off-topic questions ("what is the meaning of life?") can share one accidental
+            # word with a policy ("means"). If the question has no store vocabulary at all
+            # and no strong character match, return nothing rather than a random passage.
+            if not self.on_topic(query) and other.max() < 0.3:
+                return []
         order = [i for i in np.argsort(-scores, kind="stable") if keep[i]]
         return [(i, float(scores[i])) for i in order]
 
@@ -246,6 +269,11 @@ class VectorStore:
             docs.append(RetrievedDoc(doc_id=p.doc_id, text=p.text, score=score,
                                      chunk_id=p.chunk_id, title=p.title))
         return VectorResult(docs=docs, retriever=self.retriever)
+
+    def doc_overview(self, doc_id: str, n: int = 2) -> List[RetrievedDoc]:
+        """The first passages of a document, in order (for "what is your X policy?")."""
+        passages = [p for p in self.passages if p.doc_id == doc_id][:n]
+        return [RetrievedDoc(p.doc_id, p.text, 1.0, p.chunk_id, p.title) for p in passages]
 
     # ---- evaluation ----
 

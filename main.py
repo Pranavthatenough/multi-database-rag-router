@@ -3,21 +3,20 @@ main.py
 CLI entry point for the Multi-Database RAG Router project.
 
 Modes:
-    demo         Run a fixed batch of example queries (sql/vector/hybrid),
-                 print the routing decision + answer for each, and save a
-                 markdown transcript to outputs/.
-    interactive  Drop into a REPL where you can type your own queries.
-    eval         Train/evaluate the router classifier (accuracy, confusion
-                 matrix) and evaluate vector retrieval precision@k, saving
-                 both to outputs/.
+    demo         Run a fixed batch of example queries, print each routing
+                 decision and answer, and save a markdown transcript to outputs/.
+    interactive  A REPL for your own questions. Add --trace to see every step.
+    eval         Evaluate routing (on unseen hand-written questions), retrieval
+                 and end-to-end answers, saving JSON reports to outputs/.
 
 Examples:
     python -m src.generate_sample_data --data-dir data
     python main.py --mode demo
     python main.py --mode eval
-    python main.py --mode interactive
-    python main.py --mode demo --classifier rule_based
-    python main.py --mode demo --use-openai
+    python main.py --mode interactive --trace
+    python main.py --mode demo --classifier rule_based --retriever tfidf
+    python main.py --mode demo --llm openai                      # needs OPENAI_API_KEY
+    python main.py --mode demo --llm openai --llm-base-url http://localhost:11434/v1 --llm-model llama3.1
 """
 
 import argparse
@@ -25,12 +24,12 @@ import json
 import os
 
 from src.config import get_config
-from src.metrics import routing_report, route_distribution
-from src.query_router import QueryRouter
+from src.evaluation import evaluate_end_to_end, evaluate_retrieval, evaluate_routing
+from src.metrics import route_distribution
+from src.query_router import CLASSIFIERS
 from src.rag_pipeline import RAGPipeline
-from src.sql_store import SQLStore
-from src.utils import get_logger, set_seed, timer
-from src.vector_store import VectorStore
+from src.utils import get_logger, set_seed
+from src.vector_store import RETRIEVERS
 
 logger = get_logger(__name__)
 
@@ -43,53 +42,67 @@ DEMO_QUERIES = [
     "Is customer 5's last order still eligible for a refund?",
     "What's the price of a Mechanical Keyboard?",
     "How do I reset my password?",
+    "What are our top 3 best-selling products?",
+    "Can Rahul Patel cancel his last order?",
+    "Is order 1211 still under warranty?",
+    "What is the meaning of life?",
 ]
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Multi-Database RAG Router")
     parser.add_argument("--mode", choices=["demo", "interactive", "eval"], default="demo")
-    parser.add_argument("--classifier", choices=["tfidf_logreg", "rule_based"], default="tfidf_logreg")
-    parser.add_argument("--use-openai", action="store_true")
+    parser.add_argument("--classifier", choices=CLASSIFIERS, default="entity_aware")
+    parser.add_argument("--retriever", choices=RETRIEVERS, default="hybrid")
+    parser.add_argument("--no-expansion", action="store_true", help="Disable thesaurus query expansion")
+    parser.add_argument("--llm", choices=["grounded", "extractive", "openai"], default="grounded",
+                        help="How answers are written. 'openai' works with any OpenAI-compatible API.")
+    parser.add_argument("--use-openai", action="store_true", help="Shortcut for --llm openai")
+    parser.add_argument("--llm-model", default="gpt-4o-mini")
+    parser.add_argument("--llm-base-url", default=None,
+                        help="OpenAI-compatible server, e.g. http://localhost:11434/v1 for Ollama")
+    parser.add_argument("--allow-llm-sql", action="store_true",
+                        help="Let the LLM write (sandboxed) SQL for questions no template matches")
     parser.add_argument("--top-k", type=int, default=3)
-    parser.add_argument("--confidence-threshold", type=float, default=0.55)
+    parser.add_argument("--confidence-threshold", type=float, default=0.5)
+    parser.add_argument("--data-dir", default="data")
+    parser.add_argument("--output-dir", default="outputs")
+    parser.add_argument("--trace", action="store_true", help="Print the full trace in interactive mode")
     parser.add_argument("--seed", type=int, default=42)
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
-def build_pipeline(args, cfg) -> RAGPipeline:
+def build_config(args):
+    cfg = get_config(data_dir=args.data_dir, output_dir=args.output_dir)
     cfg.router.classifier = args.classifier
     cfg.router.confidence_threshold = args.confidence_threshold
+    cfg.router.seed = args.seed
+    cfg.vector.retriever = args.retriever
     cfg.vector.top_k = args.top_k
-    cfg.llm.provider = "openai" if args.use_openai else "extractive"
-
-    router = QueryRouter(cfg)
-    if cfg.router.classifier == "tfidf_logreg":
-        acc = router.train()
-        logger.info(f"Router classifier trained. Held-out accuracy: {acc:.3f}")
-
-    sql_store = SQLStore(cfg)
-    vector_store = VectorStore(cfg)
-
-    return RAGPipeline(cfg, router=router, sql_store=sql_store, vector_store=vector_store)
+    cfg.vector.query_expansion = not args.no_expansion
+    cfg.llm.provider = "openai" if args.use_openai else args.llm
+    cfg.llm.openai_model = args.llm_model
+    cfg.llm.base_url = args.llm_base_url
+    cfg.sql.allow_llm_sql = args.allow_llm_sql
+    return cfg
 
 
 def run_demo(pipeline: RAGPipeline, cfg):
     lines = ["# Demo Query Results\n"]
     routes = []
     for query in DEMO_QUERIES:
-        with timer() as t:
-            response = pipeline.answer(query)
+        response = pipeline.answer(query)
         routes.append(response.route)
-
         logger.info(f"Query: {query!r} -> route={response.route} "
-                    f"(confidence={response.confidence:.2f}, method={response.routing_method}, "
-                    f"{t.elapsed_ms:.1f}ms)")
-
-        lines.append(f"## Query: {query}")
-        lines.append(f"- **Route:** `{response.route}` (confidence={response.confidence:.2f}, "
-                      f"method={response.routing_method}, latency={t.elapsed_ms:.1f}ms)")
-        lines.append(f"- **Answer:**\n\n{response.answer}\n")
+                    f"(confidence={response.confidence:.2f}, {response.timings_ms['total']:.1f}ms)")
+        lines.append(f"## {query}")
+        lines.append(f"- **Route:** `{response.route}` (confidence {response.confidence:.2f}, "
+                     f"{response.routing_method}, {response.timings_ms['total']:.1f} ms)")
+        if response.sql_result is not None and response.sql_result.sql_used:
+            lines.append(f"- **SQL:** `{response.sql_result.sql_used}` params={list(response.sql_result.params)}")
+        if response.vector_result is not None and response.vector_result.docs:
+            lines.append("- **Passages:** " + ", ".join(d.chunk_id for d in response.vector_result.docs))
+        lines.append(f"\n{response.answer}\n")
 
     out_path = os.path.join(cfg.paths.output_dir, "demo_results.md")
     with open(out_path, "w") as f:
@@ -98,8 +111,8 @@ def run_demo(pipeline: RAGPipeline, cfg):
     logger.info(f"Route distribution: {route_distribution(routes)}")
 
 
-def run_interactive(pipeline: RAGPipeline):
-    print("Multi-Database RAG Router -- interactive mode. Type 'exit' to quit.\n")
+def run_interactive(pipeline: RAGPipeline, trace: bool = False):
+    print("Multi-Database RAG Router: interactive mode. Type 'exit' to quit.\n")
     while True:
         try:
             query = input("Query> ").strip()
@@ -112,57 +125,59 @@ def run_interactive(pipeline: RAGPipeline):
             continue
         response = pipeline.answer(query)
         print(f"\n[route={response.route}, confidence={response.confidence:.2f}, "
-              f"method={response.routing_method}]")
+              f"{response.timings_ms['total']:.1f} ms]")
+        if trace:
+            if response.sql_result is not None:
+                print(f"  intent: {response.sql_result.intent}  entities: {response.sql_result.entities}")
+                if response.sql_result.sql_used:
+                    print(f"  sql: {response.sql_result.sql_used}  params={list(response.sql_result.params)}")
+            if response.vector_result is not None:
+                print(f"  expanded query: {response.expanded_query}")
+                for d in response.vector_result.docs:
+                    print(f"  passage {d.chunk_id} score={d.score:.3f}")
+            if response.policy_verdict is not None:
+                print(f"  policy: {response.policy_verdict.topic} -> {response.policy_verdict.allowed}")
         print(response.answer)
         print()
 
 
 def run_eval(pipeline: RAGPipeline, cfg):
-    router = pipeline.router
-    examples = router.load_labeled_queries()
-
-    predictions = [router.classify(q).route for q, _ in examples]
-    true_labels = [l for _, l in examples]
-
-    report = routing_report(predictions, true_labels)
-    routing_path = os.path.join(cfg.paths.output_dir, "routing_eval.json")
-    with open(routing_path, "w") as f:
-        json.dump(report, f, indent=2)
-    logger.info(f"Saved routing evaluation to {routing_path}")
-    logger.info(f"Overall routing accuracy: {report['report']['accuracy']:.3f}")
-
-    vector_eval_path = os.path.join(cfg.paths.data_dir, "vector_eval.json")
-    if os.path.exists(vector_eval_path):
-        with open(vector_eval_path, "r") as f:
-            vector_eval_examples = json.load(f)
-        p_at_1 = pipeline.vector_store.precision_at_k(vector_eval_examples, k=1)
-        p_at_3 = pipeline.vector_store.precision_at_k(vector_eval_examples, k=3)
-
-        retrieval_path = os.path.join(cfg.paths.output_dir, "retrieval_eval.json")
-        with open(retrieval_path, "w") as f:
-            json.dump({"precision_at_1": p_at_1, "precision_at_3": p_at_3}, f, indent=2)
-        logger.info(f"Saved retrieval evaluation to {retrieval_path}")
-        logger.info(f"Vector retrieval precision@1={p_at_1:.3f}, precision@3={p_at_3:.3f}")
+    reports = {
+        "routing_eval.json": evaluate_routing(pipeline.router),
+        "retrieval_eval.json": evaluate_retrieval(pipeline.vector_store, cfg.paths.data_dir),
+        "e2e_eval.json": evaluate_end_to_end(pipeline, cfg.paths.data_dir),
+    }
+    for name, report in reports.items():
+        with open(os.path.join(cfg.paths.output_dir, name), "w") as f:
+            json.dump(report, f, indent=2)
+    routing, retrieval, e2e = reports.values()
+    logger.info(f"Routing accuracy on {routing['n']} unseen questions: {routing['accuracy']:.3f}")
+    for split, metrics in retrieval.items():
+        logger.info(f"Retrieval ({split}): recall@1={metrics['passage_recall@1']:.3f} "
+                    f"recall@3={metrics['passage_recall@3']:.3f} MRR={metrics['mrr']:.3f}")
+    logger.info(f"End-to-end answer accuracy: {e2e['accuracy']:.3f} ({e2e['correct']}/{e2e['n']})")
+    logger.info(f"Saved reports to {cfg.paths.output_dir}/")
 
 
-def main():
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
     set_seed(args.seed)
-    cfg = get_config()
+    cfg = build_config(args)
     os.makedirs(cfg.paths.output_dir, exist_ok=True)
+    if not os.path.exists(cfg.paths.sqlite_path):
+        raise SystemExit(f"No data in '{cfg.paths.data_dir}'. Run: python -m src.generate_sample_data "
+                         f"--data-dir {cfg.paths.data_dir}")
 
-    logger.info(f"Config: mode={args.mode} | classifier={args.classifier} | "
-                f"use_openai={args.use_openai} | top_k={args.top_k}")
-
-    pipeline = build_pipeline(args, cfg)
+    logger.info(f"Config: mode={args.mode} | router={cfg.router.classifier} | retriever={cfg.vector.retriever} "
+                f"| expansion={cfg.vector.query_expansion} | answers={cfg.llm.provider}")
+    pipeline = RAGPipeline.build(cfg)
 
     if args.mode == "demo":
         run_demo(pipeline, cfg)
     elif args.mode == "interactive":
-        run_interactive(pipeline)
-    elif args.mode == "eval":
+        run_interactive(pipeline, trace=args.trace)
+    else:
         run_eval(pipeline, cfg)
-
     logger.info("Done.")
 
 

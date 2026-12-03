@@ -9,10 +9,13 @@ Two backends:
     context into a readable answer. This keeps the whole project runnable
     end-to-end without any paid API, while still exercising the full
     routing + retrieval + prompting pipeline.
-  - OpenAILLM (optional): calls a real chat model via the OpenAI SDK, used
-    only if `--use-openai` is passed AND an OPENAI_API_KEY environment
-    variable is set. Falls back to ExtractiveLLM with a warning if the SDK
-    or key is missing.
+  - OpenAILLM (optional): calls any OpenAI-compatible chat API through the
+    OpenAI SDK: OpenAI itself (needs OPENAI_API_KEY), or a local server such
+    as Ollama, vLLM or LM Studio via `--llm-base-url`. Falls back to
+    ExtractiveLLM with a warning if the SDK, key or server is missing.
+
+The default offline answer writer is GroundedComposer (answer_composer.py),
+which the pipeline calls directly with structured results.
 """
 
 import os
@@ -87,9 +90,13 @@ class OpenAILLM(BaseLLM):
         try:
             from openai import OpenAI
             api_key = os.environ.get("OPENAI_API_KEY")
-            if not api_key:
-                raise RuntimeError("OPENAI_API_KEY not set")
-            self.client = OpenAI(api_key=api_key)
+            if cfg.llm.base_url:
+                # Local OpenAI-compatible servers (Ollama, vLLM, LM Studio) ignore the key
+                self.client = OpenAI(api_key=api_key or "not-needed", base_url=cfg.llm.base_url)
+            else:
+                if not api_key:
+                    raise RuntimeError("OPENAI_API_KEY not set")
+                self.client = OpenAI(api_key=api_key)
             self.available = True
         except Exception as e:
             self.available = False
@@ -101,11 +108,15 @@ class OpenAILLM(BaseLLM):
             return (f"[OpenAI unavailable: {self._error}. Falling back to extractive mode]\n\n"
                     + fallback.generate(prompt))
 
-        response = self.client.chat.completions.create(
-            model=self.cfg.llm.openai_model,
-            temperature=self.cfg.llm.temperature,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        try:
+            response = self.client.chat.completions.create(
+                model=self.cfg.llm.openai_model,
+                temperature=self.cfg.llm.temperature,
+                messages=[{"role": "user", "content": prompt}],
+            )
+        except Exception as e:  # network error, bad model name, server down...
+            return (f"[LLM call failed: {e}. Falling back to extractive mode]\n\n"
+                    + ExtractiveLLM().generate(prompt))
         return response.choices[0].message.content
 
 

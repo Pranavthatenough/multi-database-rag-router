@@ -604,9 +604,10 @@ def generate_e2e_eval(data_dir: str, db_path: str, seed: int = 7) -> None:
     picks = (rng.sample(in_warranty, 2) + rng.sample(expired, min(1, len(expired)))
              + rng.sample(no_warranty, 1))
     for oid in picks:
-        ok = _warranty_ok(_order(conn, oid))
-        add(f"Is order {oid} still under warranty?", "hybrid",
-            ["is still under warranty"] if ok else ["no longer under warranty"])
+        o = _order(conn, oid)
+        expected = ("no extended warranty" if o["warranty_months"] == 0
+                    else "is still under warranty" if _warranty_ok(o) else "no longer under warranty")
+        add(f"Is order {oid} still under warranty?", "hybrid", [expected])
     placed = [r[0] for r in conn.execute("SELECT order_id FROM orders WHERE status = 'Placed'")]
     shipped = [r[0] for r in conn.execute("SELECT order_id FROM orders WHERE status IN ('Shipped', 'Delivered')")]
     for oid in rng.sample(placed, min(2, len(placed))):

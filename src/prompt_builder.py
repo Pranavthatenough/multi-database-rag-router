@@ -43,10 +43,16 @@ Database record:
 
 Relevant policy/FAQ excerpts:
 {vector_context}
-
+{policy_block}
 User question: {query}
 
 Answer:"""
+
+CITATION_RULE = (
+    "\n\nCite every fact in square brackets: [orders database] for database records and the "
+    "document name, e.g. [return_policy.txt], for policy text. Do not state anything that is not "
+    "in the context above."
+)
 
 
 @dataclass
@@ -55,11 +61,18 @@ class BuiltPrompt:
     prompt_text: str
 
 
-def build_prompt(route: str, query: str, sql_context: str = "", vector_context: str = "") -> BuiltPrompt:
+def build_prompt(route: str, query: str, sql_context: str = "", vector_context: str = "",
+                 policy_context: str = "", cite: bool = False) -> BuiltPrompt:
+    """Build the route-specific prompt. `policy_context` is the policy engine's
+    verdict for hybrid questions; `cite` adds an instruction to cite sources."""
     if route == "sql":
         text = SQL_TEMPLATE.format(sql_context=sql_context, query=query)
     elif route == "vector":
         text = VECTOR_TEMPLATE.format(vector_context=vector_context, query=query)
     else:  # hybrid
-        text = HYBRID_TEMPLATE.format(sql_context=sql_context, vector_context=vector_context, query=query)
+        block = f"\nPolicy check (already applied to this record):\n{policy_context}\n" if policy_context else ""
+        text = HYBRID_TEMPLATE.format(sql_context=sql_context, vector_context=vector_context,
+                                      query=query, policy_block=block)
+    if cite:
+        text = text.replace("\n\nAnswer:", CITATION_RULE + "\n\nAnswer:")
     return BuiltPrompt(route=route, prompt_text=text)

@@ -95,7 +95,9 @@ class SQLStore:
     @property
     def known(self) -> Dict:
         if self._known is None:
-            run = lambda sql: self.executor.run(sql).rows  # noqa: E731
+            # Internal lookups are not capped like user-facing queries
+            loader = SafeSQLExecutor(self.db_path, timeout_ms=self.cfg.sql.timeout_ms * 4, max_rows=100_000)
+            run = lambda sql: loader.run(sql).rows  # noqa: E731
             bounds = run("SELECT MIN(order_id) AS lo, MAX(order_id) AS hi FROM orders")[0]
             customers = run("SELECT customer_id, first_name, last_name FROM customers")
             first_counts: Dict[str, int] = {}

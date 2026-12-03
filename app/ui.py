@@ -133,7 +133,8 @@ def answer_html(answer: str) -> str:
 
     for line in lines:
         if re.match(r"^\s*(?:- |\d+\. )", line):
-            items.append(f"<li>{fmt(re.sub(r'^\s*(?:- |\d+\. )', '', line))}</li>")
+            item = re.sub(r"^\s*(?:- |\d+\. )", "", line)
+            items.append(f"<li>{fmt(item)}</li>")
             continue
         if items:
             out.append(f"<ul>{''.join(items)}</ul>")

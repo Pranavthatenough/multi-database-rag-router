@@ -13,8 +13,7 @@ env/
 # Generated data & outputs (regenerate with generate_sample_data.py / main.py)
 data/company.db
 data/docs/*.txt
-data/labeled_queries.json
-data/vector_eval.json
+data/*.json
 outputs/*.json
 outputs/*.md
 !outputs/.gitkeep

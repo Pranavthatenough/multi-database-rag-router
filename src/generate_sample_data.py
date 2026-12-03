@@ -495,15 +495,44 @@ RETRIEVAL_EVAL = [
 ]
 
 
+# Written after the query-expansion thesaurus was frozen, as an untuned check
+RETRIEVAL_TEST = [
+    ("I bought the wrong size, how many days until I can't swap it?", "return_policy.txt", "within 30 days"),
+    ("Is there a charge if I just changed my mind and want to send it back?", "return_policy.txt", "$5.99"),
+    ("Where do I get the label for posting an item back?", "return_policy.txt", "prepaid return label"),
+    ("How many working days before the refund lands in my account?", "refund_policy.txt", "5 to 7 business days"),
+    ("I returned something with the box ripped, do I still get everything back?", "refund_policy.txt", "Partial refunds"),
+    ("Can I stop an order that hasn't left yet?", "cancellation_policy.txt", "while its status is Placed"),
+    ("How long until I see the money from a cancelled order?", "cancellation_policy.txt", "3 business days"),
+    ("What does express delivery cost?", "shipping_policy.txt", "$12.99"),
+    ("Do I pay for shipping on a $70 order?", "shipping_policy.txt", "over $50"),
+    ("It's been two weeks and my parcel still isn't here", "shipping_policy.txt", "10 business days"),
+    ("Can you send orders to Germany?", "international_shipping.txt", "more than 40 countries"),
+    ("Who covers the fees charged at the border?", "international_shipping.txt", "Customs duties"),
+    ("For how long is my new headset covered against faults?", "warranty_policy.txt", "12-month warranty"),
+    ("I spilled coffee on my keyboard, is that covered?", "warranty_policy.txt", "water damage"),
+    ("What's the cover period on a bookshelf?", "warranty_policy.txt", "24-month warranty"),
+    ("The box came crushed and the lamp inside is cracked", "damaged_items.txt", "within 48 hours"),
+    ("How long does the password reset link last?", "account_help.txt", "expires after 1 hour"),
+    ("I typed the wrong password too many times", "account_help.txt", "locked for 15 minutes"),
+    ("Which cards can I use at checkout?", "payment_faq.txt", "Visa"),
+    ("Do you hold onto my credit card number?", "payment_faq.txt", "never stored"),
+    ("Is there a discount for people in the army?", "discounts_and_promotions.txt", "15% off"),
+    ("Two coupons on one order, allowed?", "discounts_and_promotions.txt", "Only one discount code"),
+    ("Will my gift card stop working next year?", "gift_cards.txt", "never expire"),
+    ("Do you pass my details on to advertisers?", "privacy_policy.txt", "never sell"),
+]
+
+
 def generate_router_test(data_dir: str) -> None:
     with open(os.path.join(data_dir, "router_test.json"), "w") as f:
         json.dump([{"query": q, "label": l} for q, l in ROUTER_TEST], f, indent=2)
 
 
 def generate_retrieval_eval(data_dir: str) -> None:
-    rows = [{"query": q, "relevant_doc": d, "answer_phrase": p} for q, d, p in RETRIEVAL_EVAL]
-    with open(os.path.join(data_dir, "retrieval_eval.json"), "w") as f:
-        json.dump(rows, f, indent=2)
+    for name, rows in (("retrieval_eval", RETRIEVAL_EVAL), ("retrieval_test", RETRIEVAL_TEST)):
+        with open(os.path.join(data_dir, f"{name}.json"), "w") as f:
+            json.dump([{"query": q, "relevant_doc": d, "answer_phrase": p} for q, d, p in rows], f, indent=2)
 
 
 # ---------------------------------------------------------------------------

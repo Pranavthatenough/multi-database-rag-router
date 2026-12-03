@@ -37,6 +37,7 @@ class VectorConfig:
     top_k: int = 3
     min_similarity: float = 0.05     # TF-IDF / dense floor; hybrid and BM25 use relative cut-offs
     rrf_k: int = 60                  # reciprocal rank fusion constant
+    query_expansion: bool = True     # append policy vocabulary for everyday phrases
     dense_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
 

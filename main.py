@@ -149,6 +149,7 @@ def main():
     args = parse_args()
     set_seed(args.seed)
     cfg = get_config()
+    os.makedirs(cfg.paths.output_dir, exist_ok=True)
 
     logger.info(f"Config: mode={args.mode} | classifier={args.classifier} | "
                 f"use_openai={args.use_openai} | top_k={args.top_k}")

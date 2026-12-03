@@ -5,46 +5,56 @@ Central configuration for the Multi-Database RAG Router project.
 
 import os
 from dataclasses import dataclass, field
+from typing import Optional
 
 
 @dataclass
 class PathConfig:
     data_dir: str = "data"
+    output_dir: str = "outputs"
     docs_dir: str = field(init=False)
     sqlite_path: str = field(init=False)
-    output_dir: str = "outputs"
 
     def __post_init__(self):
         self.docs_dir = os.path.join(self.data_dir, "docs")
         self.sqlite_path = os.path.join(self.data_dir, "company.db")
-        os.makedirs(self.data_dir, exist_ok=True)
-        os.makedirs(self.docs_dir, exist_ok=True)
-        os.makedirs(self.output_dir, exist_ok=True)
 
 
 @dataclass
 class RouterConfig:
-    # Classifier used to decide which data source(s) a query needs.
-    classifier: str = "tfidf_logreg"   # "tfidf_logreg" or "rule_based"
-    confidence_threshold: float = 0.55  # below this, fall back to hybrid (search both)
+    # "entity_aware" (default): word + character n-grams plus database-grounded
+    #     entity features (does the query name a real order, customer or product?)
+    # "tfidf_logreg": the original word TF-IDF + logistic regression
+    # "rule_based": keyword heuristics, no training data needed
+    classifier: str = "entity_aware"
+    confidence_threshold: float = 0.5  # below this, fall back to hybrid (search both)
     seed: int = 42
 
 
 @dataclass
 class VectorConfig:
+    retriever: str = "hybrid"        # "tfidf", "bm25", "hybrid" (BM25 + char n-grams) or "dense"
     top_k: int = 3
-    min_similarity: float = 0.05  # below this, treat as "no relevant doc found"
+    min_similarity: float = 0.05     # TF-IDF / dense floor; hybrid and BM25 use relative cut-offs
+    rrf_k: int = 60                  # reciprocal rank fusion constant
+    dense_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 @dataclass
 class SQLConfig:
     max_rows_returned: int = 10
+    timeout_ms: int = 500            # queries running longer are aborted
+    allow_llm_sql: bool = False      # let an LLM write SQL for unrecognised questions (sandboxed)
 
 
 @dataclass
 class LLMConfig:
-    provider: str = "extractive"   # "extractive" (offline, no API key) or "openai"
+    # "grounded" (default): offline, writes cited answers from the retrieved facts
+    # "extractive": offline, returns the retrieved context as-is (original behaviour)
+    # "openai": any OpenAI-compatible chat API (OpenAI, Ollama, vLLM, LM Studio...)
+    provider: str = "grounded"
     openai_model: str = "gpt-4o-mini"
+    base_url: Optional[str] = None   # e.g. http://localhost:11434/v1 for Ollama
     temperature: float = 0.0
 
 
@@ -57,5 +67,5 @@ class Config:
     llm: LLMConfig = field(default_factory=LLMConfig)
 
 
-def get_config() -> Config:
-    return Config()
+def get_config(data_dir: str = "data", output_dir: str = "outputs") -> Config:
+    return Config(paths=PathConfig(data_dir=data_dir, output_dir=output_dir))

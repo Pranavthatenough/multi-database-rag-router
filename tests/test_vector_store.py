@@ -27,7 +27,8 @@ def _cfg_with_docs(tmp_path):
 def test_docs_load_correctly(tmp_path):
     cfg = _cfg_with_docs(tmp_path)
     store = VectorStore(cfg)
-    assert len(store.doc_ids) == 6  # matches POLICY_DOCS count
+    from src.generate_sample_data import POLICY_DOCS
+    assert len(store.doc_ids) == len(POLICY_DOCS)
     assert "shipping_policy.txt" in store.doc_ids
 
 
@@ -43,7 +44,7 @@ def test_search_shipping_query(tmp_path):
     cfg = _cfg_with_docs(tmp_path)
     store = VectorStore(cfg)
     result = store.search("How long does international shipping take?", top_k=1)
-    assert result.docs[0].doc_id == "shipping_policy.txt"
+    assert result.docs[0].doc_id == "international_shipping.txt"
 
 
 def test_no_relevant_doc_returns_empty(tmp_path):
